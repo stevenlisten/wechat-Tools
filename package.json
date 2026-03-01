@@ -1,0 +1,24 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "lint": "eslint \"miniprogram-6 6-功能完整/miniprogram-6/**/*.js\"",
+    "test": "echo \"No automated tests configured\" && exit 0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stevenlisten/wechat-Tools.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/stevenlisten/wechat-Tools/issues"
+  },
+  "homepage": "https://github.com/stevenlisten/wechat-Tools#readme",
+  "devDependencies": {
+    "eslint": "^8.57.1"
+  }
+}

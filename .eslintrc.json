@@ -1,0 +1,40 @@
+{
+  "env": {
+    "es6": true,
+    "commonjs": true
+  },
+  "globals": {
+    "wx": "readonly",
+    "App": "readonly",
+    "Page": "readonly",
+    "Component": "readonly",
+    "getApp": "readonly",
+    "getCurrentPages": "readonly",
+    "requirePlugin": "readonly",
+    "requireMiniProgram": "readonly",
+    "setTimeout": "readonly",
+    "clearTimeout": "readonly",
+    "setInterval": "readonly",
+    "clearInterval": "readonly",
+    "console": "readonly"
+  },
+  "parserOptions": {
+    "ecmaVersion": 2020,
+    "sourceType": "script"
+  },
+  "rules": {
+    "no-undef": "error",
+    "no-unused-vars": "warn",
+    "no-console": "off",
+    "semi": "off"
+  },
+  "overrides": [
+    {
+      "files": ["miniprogram-6 6-功能完整/miniprogram-6/**/*.js"],
+      "env": {
+        "es6": true,
+        "commonjs": true
+      }
+    }
+  ]
+}
