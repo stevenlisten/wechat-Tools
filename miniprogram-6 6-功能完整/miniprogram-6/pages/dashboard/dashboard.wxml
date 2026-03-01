@@ -1,0 +1,137 @@
+<view class="query-page">
+
+  <!-- ===== 顶部搜索栏 ===== -->
+  <view class="search-section">
+    <view class="search-bar-wrap">
+      <view class="search-icon-box">
+        <text class="search-icon">🔍</text>
+      </view>
+      <input
+        class="search-input"
+        placeholder="输入设备 ID，例如：DEV001"
+        placeholder-class="search-placeholder"
+        value="{{searchId}}"
+        bindinput="onIdInput"
+        bindconfirm="handleSearch"
+        confirm-type="search"
+        maxlength="20"
+      />
+      <view class="search-btn {{searchId ? 'search-btn-active' : ''}}" bindtap="handleSearch" hover-class="btn-press">
+        <text>查询</text>
+      </view>
+    </view>
+
+    <!-- 快捷 ID 标签 -->
+    <scroll-view class="quick-tags" scroll-x show-scrollbar="{{false}}">
+      <view class="tag-list">
+        <view class="dev-tag {{lastSearchId === item.id ? 'tag-active' : ''}}" wx:for="{{mockDevices}}" wx:key="id" data-id="{{item.id}}" bindtap="quickSearch">
+          <view class="tag-dot {{item.online ? 'dot-on' : 'dot-off'}}"></view>
+          <text class="tag-text">{{item.id}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 地图区域 ===== -->
+  <view class="map-section">
+    <map
+      id="deviceMap"
+      class="device-map"
+      latitude="{{mapLat}}"
+      longitude="{{mapLng}}"
+      scale="{{mapScale}}"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+      show-location
+      show-compass
+    >
+      <!-- 重置视角按钮 -->
+      <cover-view class="map-ctrl" bindtap="resetView">
+        <cover-view class="ctrl-btn">
+          <cover-view class="ctrl-icon-crosshair">
+            <cover-view class="crosshair-h"></cover-view>
+            <cover-view class="crosshair-v"></cover-view>
+            <cover-view class="crosshair-dot"></cover-view>
+          </cover-view>
+        </cover-view>
+      </cover-view>
+    </map>
+
+    <!-- 地图覆盖提示：未定位 -->
+    <view class="map-tip" wx:if="{{!locationReady}}">
+      <view class="map-tip-inner">
+        <text class="tip-icon">📍</text>
+        <text class="tip-text">正在获取位置...</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 结果卡片区域 ===== -->
+  <view class="result-section">
+
+    <!-- 搜索中 -->
+    <view class="result-loading" wx:if="{{searching}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在查询...</text>
+    </view>
+
+    <!-- 找到设备 -->
+    <view class="device-card {{foundDevice ? 'card-show' : ''}}" wx:if="{{foundDevice && !searching}}">
+      <view class="card-header">
+        <view class="card-id-name">
+          <view class="id-badge">
+            <text class="id-badge-text">{{foundDevice.id}}</text>
+          </view>
+          <text class="card-name">{{foundDevice.name}}</text>
+        </view>
+        <view class="status-pill {{foundDevice.online ? 'pill-online' : 'pill-offline'}}">
+          <view class="pill-dot"></view>
+          <text class="pill-text">{{foundDevice.online ? '在线' : '离线'}}</text>
+        </view>
+      </view>
+
+      <view class="card-divider"></view>
+
+      <view class="card-info-list">
+        <view class="info-row">
+          <text class="info-label">安装地址</text>
+          <text class="info-val">{{foundDevice.address}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">当前距离</text>
+          <text class="info-val color-blue">{{foundDevice.distanceText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">坐标</text>
+          <text class="info-val">{{foundDevice.latStr}}, {{foundDevice.lngStr}}</text>
+        </view>
+      </view>
+
+      <view class="card-footer">
+        <view class="nav-btn" bindtap="startNavigation" hover-class="btn-press">
+          <text class="nav-btn-icon">🚀</text>
+          <text class="nav-btn-text">开始导航</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未找到 -->
+    <view class="empty-card" wx:if="{{hasSearched && !foundDevice && !searching}}">
+      <text class="empty-icon">🔎</text>
+      <text class="empty-title">未找到设备</text>
+      <text class="empty-sub">ID "{{lastSearchId}}" 不在数据库中</text>
+    </view>
+
+    <!-- 默认提示 -->
+    <view class="hint-card" wx:if="{{!hasSearched && !searching}}">
+      <view class="hint-row" wx:for="{{mockDevices}}" wx:key="id">
+        <view class="hint-dot {{item.online ? 'dot-on' : 'dot-off'}}"></view>
+        <text class="hint-id">{{item.id}}</text>
+        <text class="hint-name">{{item.name}}</text>
+        <text class="hint-dist">{{item.distText}}</text>
+      </view>
+    </view>
+
+  </view>
+
+</view>

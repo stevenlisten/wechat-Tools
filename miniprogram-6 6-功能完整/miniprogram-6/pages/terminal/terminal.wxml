@@ -1,0 +1,367 @@
+<view class="terminal-layout">
+
+  <!-- ===== 无设备状态 ===== -->
+  <view class="no-device-state" wx:if="{{!hasDevices}}">
+    <view class="no-device-icon">📡</view>
+    <text class="no-device-title">暂无设备连接</text>
+    <text class="no-device-sub">请前往「搜索」页扫描并连接蓝牙设备</text>
+    <view class="go-scan-btn" hover-class="btn-hover" bindtap="goToScan">
+      <text>前往搜索</text>
+    </view>
+  </view>
+
+  <!-- ===== 有设备时的控制面板 ===== -->
+  <block wx:if="{{hasDevices}}">
+
+    <!-- 顶部设备标签栏 -->
+    <view class="terminal-header">
+      <scroll-view class="device-tabs-scroll" scroll-x enhanced="{{true}}" enable-flex show-scrollbar="{{false}}">
+        <view class="device-tabs">
+          <view
+            class="device-tab {{item.active ? 'tab-active' : ''}}"
+            wx:for="{{deviceTabs}}"
+            wx:key="deviceId"
+            bindtap="switchDevice"
+            data-id="{{item.deviceId}}"
+          >
+            <view class="tab-dot {{item.connected ? 'dot-green' : 'dot-red'}}"></view>
+            <text class="tab-name">{{item.name}}</text>
+            <view class="tab-close" catchtap="closeTab" data-id="{{item.deviceId}}">✕</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <scroll-view class="panel-content" scroll-y enable-passive>
+
+      <!-- ========== 1. 升降锁快捷操作 ========== -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">升降锁控制</text>
+          <!-- 锁状态指示 -->
+          <view class="lock-state-badge {{deviceInfo.lockStateRaw === '1' ? 'badge-green' : deviceInfo.lockStateRaw === '0' ? 'badge-red' : 'badge-gray'}}">
+            <text>{{deviceInfo.lockStateRaw === '1' ? '● 升锁' : deviceInfo.lockStateRaw === '0' ? '● 降锁' : '● 未知'}}</text>
+          </view>
+        </view>
+        <view class="lock-grid">
+          <view
+            class="lock-btn lock-rise {{lockLoading ? 'btn-disabled' : ''}}"
+            hover-class="btn-hover"
+            bindtap="risingLock"
+          >
+            <text class="lock-icon">▲</text>
+            <text class="lock-label">升锁</text>
+          </view>
+          <view
+            class="lock-btn lock-lower {{lockLoading ? 'btn-disabled' : ''}}"
+            hover-class="btn-hover"
+            bindtap="lowerLock"
+          >
+            <text class="lock-icon">▼</text>
+            <text class="lock-label">降锁</text>
+          </view>
+        </view>
+        <view class="lock-stats-row">
+          <view class="lock-stat-item">
+            <text class="stat-label">当前角度</text>
+            <text class="stat-val color-blue">{{deviceInfo.currentAngle}}</text>
+          </view>
+          <view class="lock-stat-item">
+            <text class="stat-label">停车次数</text>
+            <text class="stat-val">{{deviceInfo.parkingNum}}</text>
+          </view>
+          <view class="lock-stat-item">
+            <text class="stat-label">电池电量</text>
+            <text class="stat-val color-green">{{deviceInfo.vBat}}</text>
+          </view>
+          <view class="lock-stat-item">
+            <text class="stat-label">太阳能</text>
+            <text class="stat-val">{{deviceInfo.solarVoltage}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- ========== 2. 核心操作 ========== -->
+      <view class="section">
+        <text class="section-title">核心操作</text>
+        <view class="action-grid">
+          <view class="action-btn btn-warning" hover-class="btn-hover" bindtap="sysReboot">
+            <text class="btn-icon">🔄</text><text>设备重启</text>
+          </view>
+          <view class="action-btn btn-info" hover-class="btn-hover" bindtap="nbReboot">
+            <text class="btn-icon">🌐</text><text>网络重启</text>
+          </view>
+          <view class="action-btn btn-success" hover-class="btn-hover" bindtap="selfTest">
+            <text class="btn-icon">🩺</text><text>设备自检</text>
+          </view>
+          <view class="action-btn btn-primary" hover-class="btn-hover" bindtap="calibrate">
+            <text class="btn-icon">📐</text><text>角度校准</text>
+          </view>
+          <view class="action-btn btn-secondary" hover-class="btn-hover" bindtap="manualDetect">
+            <text class="btn-icon">🅿️</text><text>手动检测</text>
+          </view>
+          <view
+            class="action-btn {{voiceEnabled ? 'btn-voice-on' : 'btn-voice-off'}}"
+            hover-class="btn-hover"
+            bindtap="toggleVoice"
+          >
+            <text class="btn-icon">{{voiceEnabled ? '🔊' : '🔇'}}</text>
+            <text>{{voiceEnabled ? '语音开' : '语音关'}}</text>
+          </view>
+        </view>
+
+        <!-- 工作模式选择 -->
+        <view class="mode-picker-card card">
+          <text class="label">工作模式</text>
+          <picker bindchange="onModeChange" value="{{modeIndex}}" range="{{workModes}}">
+            <view class="picker-inner">
+              <text class="picker-val">{{workModes[modeIndex]}}</text>
+              <text class="picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 语音音量 -->
+        <view class="card volume-card">
+          <view class="volume-header">
+            <text class="label">语音音量</text>
+            <text class="volume-val">{{voiceVolume}} 级</text>
+          </view>
+          <slider
+            min="0" max="16"
+            value="{{voiceVolume}}"
+            activeColor="var(--color-green)"
+            block-size="22"
+            bindchange="onVolumeChanged"
+            bindchanging="onVolumeChange"
+          />
+          <view class="slider-labels"><text>0</text><text>16</text></view>
+        </view>
+      </view>
+
+      <!-- ========== 3. 参数设置 ========== -->
+      <view class="section">
+        <text class="section-title">参数设置</text>
+        <view class="card settings-card">
+
+          <!-- 通信配置 -->
+          <view class="settings-group-title">通信配置</view>
+          <view class="setting-row">
+            <text class="label">IP地址:端口</text>
+            <input class="setting-input" value="{{editIpAddr}}" placeholder="{{deviceInfo.ipAddr}}" bindinput="onIpAddrInput" />
+          </view>
+          <view class="setting-row">
+            <text class="label">心跳间隔(s)</text>
+            <input class="setting-input" value="{{editHeartbeatTime}}" placeholder="{{deviceInfo.heartbeatTime}}" bindinput="onHeartbeatTimeInput" type="number" />
+          </view>
+          <view class="save-btn-row">
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveIpAddr">保存IP</view>
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveHeartbeatTime">保存心跳</view>
+          </view>
+
+          <view class="divider"></view>
+
+          <!-- 泊位号设置 -->
+          <view class="settings-group-title">泊位配置</view>
+          <view class="setting-row">
+            <text class="label">泊位号</text>
+            <input class="setting-input" value="{{editBerthNo}}" placeholder="{{deviceInfo.berthNo}}" bindinput="onBerthInput" />
+          </view>
+          <view class="save-btn-row">
+            <view class="save-btn" hover-class="btn-hover" bindtap="saveBerthNo">保存泊位号</view>
+          </view>
+
+          <view class="divider"></view>
+
+          <!-- 角度配置 -->
+          <view class="settings-group-title">角度配置</view>
+          <view class="setting-row">
+            <text class="label">回调角度</text>
+            <input class="setting-input" value="{{editCallbackAngle}}" placeholder="50 (表示5°)" bindinput="onCallbackAngleInput" type="number" />
+          </view>
+          <view class="setting-row">
+            <text class="label">预警角度</text>
+            <input class="setting-input" value="{{editWarningAngle}}" placeholder="50 (表示5°)" bindinput="onWarningAngleInput" type="number" />
+          </view>
+          <view class="save-btn-row">
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveCallbackAngle">保存回调角</view>
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveWarningAngle">保存预警角</view>
+          </view>
+
+          <view class="divider"></view>
+
+          <!-- 检测门限配置 -->
+          <view class="settings-group-title">检测门限配置</view>
+          <view class="setting-row">
+            <text class="label">磁场改变门限</text>
+            <input class="setting-input" value="{{editMagThreshold}}" placeholder="{{deviceInfo.magThreshold}}" bindinput="onMagThresholdInput" type="number" />
+          </view>
+          <view class="setting-row">
+            <text class="label">角度触发门限</text>
+            <input class="setting-input" value="{{editAngleTriggerThreshold}}" placeholder="{{deviceInfo.angleTriggerThreshold}}" bindinput="onAngleTriggerInput" type="number" />
+          </view>
+          <view class="setting-row">
+            <text class="label">雷达触发门限</text>
+            <input class="setting-input" value="{{editRadarThreshold}}" placeholder="{{deviceInfo.radarThreshold}}" bindinput="onRadarThresholdInput" type="number" />
+          </view>
+          <view class="save-btn-row">
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveMagThreshold">磁场</view>
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveAngleTriggerThreshold">角度触发</view>
+            <view class="save-btn save-btn-inline" hover-class="btn-hover" bindtap="saveRadarThreshold">雷达</view>
+          </view>
+
+          <view class="divider"></view>
+
+          <!-- 日志配置 -->
+          <view class="settings-group-title">日志配置</view>
+          <view class="setting-row">
+            <text class="label">实时日志打印</text>
+            <switch checked="{{realTimeLogEnabled}}" bindchange="toggleRealTimeLog" color="var(--color-green)" />
+          </view>
+        </view>
+      </view>
+
+      <!-- ========== 4. 设备实时状态 ========== -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">设备实时状态</text>
+          <view class="refresh-btn" hover-class="btn-hover" bindtap="refreshAllParams">
+            <text>↻ 刷新</text>
+          </view>
+        </view>
+
+        <!-- 状态卡片网格（关键数据大字展示）-->
+        <view class="live-stats-grid">
+          <view class="stat-card">
+            <text class="stat-big-val">{{deviceInfo.currentAngle}}</text>
+            <text class="stat-big-label">当前角度</text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-big-val color-green">{{deviceInfo.vBat}}</text>
+            <text class="stat-big-label">电池电量</text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-big-val">{{deviceInfo.parkingNum}}</text>
+            <text class="stat-big-label">停车次数</text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-big-val">{{deviceInfo.motorTemp}}</text>
+            <text class="stat-big-label">电机温度</text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-big-val">{{deviceInfo.battTemp}}</text>
+            <text class="stat-big-label">电池温度</text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-big-val">{{deviceInfo.solarVoltage}}</text>
+            <text class="stat-big-label">太阳能电压</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- ========== 5. 设备详细信息 ========== -->
+      <view class="section">
+        <text class="section-title">设备信息</text>
+        <view class="card info-list">
+
+          <!-- 标识信息 -->
+          <view class="info-group-title">标识信息</view>
+          <view class="info-row"><text class="info-label">产品名称</text><text class="info-val">{{deviceInfo.productName}}</text></view>
+          <view class="info-row"><text class="info-label">产品型号</text><text class="info-val">{{deviceInfo.productType}}</text></view>
+          <view class="info-row"><text class="info-label">序列号</text><text class="info-val">{{deviceInfo.sn}}</text></view>
+          <view class="info-row"><text class="info-label">泊位编号</text><text class="info-val">{{deviceInfo.berthNo}}</text></view>
+          <view class="info-row"><text class="info-label">IMEI</text><text class="info-val monospace">{{deviceInfo.imei}}</text></view>
+          <view class="info-row"><text class="info-label">IMSI</text><text class="info-val monospace">{{deviceInfo.imsi}}</text></view>
+          <view class="info-row"><text class="info-label">ICCID</text><text class="info-val monospace">{{deviceInfo.iccid}}</text></view>
+
+          <view class="info-divider"></view>
+
+          <!-- 版本信息 -->
+          <view class="info-group-title">版本信息</view>
+          <view class="info-row"><text class="info-label">软件版本</text><text class="info-val">{{deviceInfo.swVersion}}</text></view>
+          <view class="info-row"><text class="info-label">硬件版本</text><text class="info-val">{{deviceInfo.hwVersion}}</text></view>
+
+          <view class="info-divider"></view>
+
+          <!-- 时间信息 -->
+          <view class="info-group-title">时间信息</view>
+          <view class="info-row"><text class="info-label">设备时间</text><text class="info-val">{{deviceInfo.deviceTime}}</text></view>
+          <view class="info-row"><text class="info-label">生产日期</text><text class="info-val">{{deviceInfo.factoryDate}}</text></view>
+          <view class="info-row"><text class="info-label">激活日期</text><text class="info-val">{{deviceInfo.actDate}}</text></view>
+          <view class="info-row"><text class="info-label">维修日期</text><text class="info-val">{{deviceInfo.repairDate}}</text></view>
+          <view class="info-row"><text class="info-label">运行时间</text><text class="info-val">{{deviceInfo.runTime}}</text></view>
+
+          <view class="info-divider"></view>
+
+          <!-- 网络信息 -->
+          <view class="info-group-title">网络信息</view>
+          <view class="info-row"><text class="info-label">IP地址:端口</text><text class="info-val monospace">{{deviceInfo.ipAddr}}</text></view>
+          <view class="info-row"><text class="info-label">GPS 位置</text><text class="info-val monospace">{{deviceInfo.gpsLocation}}</text></view>
+          <view class="info-row"><text class="info-label">上报次数</text><text class="info-val">{{deviceInfo.nbReportCount}}</text></view>
+          <view class="info-row"><text class="info-label">触发次数</text><text class="info-val">{{deviceInfo.triggerCnt}}</text></view>
+
+          <view class="info-divider"></view>
+
+          <!-- 模块状态 -->
+          <view class="info-group-title">模块状态</view>
+          <view class="info-row">
+            <text class="info-label">M 模块</text>
+            <text class="info-val {{deviceInfo.moduleM === '异常' ? 'color-red' : 'color-green'}}">{{deviceInfo.moduleM}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">A 模块</text>
+            <text class="info-val {{deviceInfo.moduleA === '异常' ? 'color-red' : 'color-green'}}">{{deviceInfo.moduleA}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">R 模块</text>
+            <text class="info-val {{deviceInfo.moduleR === '异常' ? 'color-red' : 'color-green'}}">{{deviceInfo.moduleR}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">N 模块</text>
+            <text class="info-val {{deviceInfo.moduleN === '异常' ? 'color-red' : 'color-green'}}">{{deviceInfo.moduleN}}</text>
+          </view>
+
+          <view class="info-divider"></view>
+
+          <!-- 故障信息 -->
+          <view class="info-group-title">故障信息</view>
+          <view class="info-row">
+            <text class="info-label">设备故障</text>
+            <text class="info-val {{deviceInfo.deviceFault !== '无故障' ? 'color-red' : 'color-green'}}">{{deviceInfo.deviceFault}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">硬件故障</text>
+            <text class="info-val {{deviceInfo.hwFault !== '无故障' ? 'color-red' : 'color-green'}}">{{deviceInfo.hwFault}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- ========== 6. 实时日志 ========== -->
+      <view class="section">
+        <text class="section-title">实时日志</text>
+        <view class="log-panel card">
+          <scroll-view
+            class="log-scroll"
+            scroll-y
+            scroll-into-view="{{incomingAnchor}}"
+            show-scrollbar="{{false}}"
+          >
+            <view class="log-empty" wx:if="{{incoming.length === 0}}">等待数据交互...</view>
+            <view
+              wx:for="{{incoming}}"
+              wx:key="id"
+              id="in-{{item.id}}"
+              class="log-line log-{{item.type}}"
+            >
+              <text class="log-text">{{item.text}}</text>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+
+      <view class="bottom-safe"></view>
+    </scroll-view>
+
+  </block>
+
+</view>

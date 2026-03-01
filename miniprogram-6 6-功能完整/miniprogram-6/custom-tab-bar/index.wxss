@@ -1,0 +1,248 @@
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-card);
+  z-index: 9999;
+}
+
+.tab-bar-border {
+  height: 1rpx;
+  background: var(--color-border);
+}
+
+.tab-list {
+  display: flex;
+  height: 100rpx;
+}
+
+/* ===== 每个 Tab ===== */
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  position: relative;
+  padding: 10rpx 0 6rpx;
+  transition: opacity 0.1s;
+}
+
+.tab-item:active { opacity: 0.7; }
+
+.tab-label {
+  font-size: 20rpx;
+  color: #888;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tab-active .tab-label { 
+  color: #07C160; 
+  font-weight: 700;
+}
+
+/* 底部激活指示条 */
+.tab-indicator {
+  position: absolute;
+  bottom: 0;
+  width: 48rpx;
+  height: 6rpx;
+  border-radius: 3rpx 3rpx 0 0;
+  background: transparent;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.indicator-show { 
+  background: #07C160; 
+  box-shadow: 0 -2rpx 8rpx rgba(7, 193, 96, 0.3);
+}
+
+/* 连接状态绿点 */
+.conn-dot {
+  position: absolute;
+  top: 8rpx;
+  right: 22rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.dot-on {
+  background: #07C160;
+  box-shadow: 0 0 6rpx rgba(7, 193, 96, 0.6);
+}
+
+/* ===== 图标容器 ===== */
+.tab-icon {
+  width: 44rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 搜索图标（信号柱） ===== */
+.icon-scan {
+  display: flex;
+  align-items: flex-end;
+  gap: 4rpx;
+  height: 34rpx;
+  position: relative;
+}
+
+.scan-bar {
+  width: 7rpx;
+  border-radius: 2rpx;
+  background: var(--color-text-sub);
+  transition: background 0.2s;
+}
+
+.sb1 { height: 10rpx; }
+.sb2 { height: 17rpx; }
+.sb3 { height: 24rpx; }
+.sb4 { height: 32rpx; }
+
+.bar-active { background: #07C160; }
+
+/* ===== 终端图标（命令行） ===== */
+.icon-terminal {
+  width: 40rpx;
+  height: 32rpx;
+  border: 3rpx solid var(--color-text-sub);
+  border-radius: 5rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3rpx 4rpx;
+  gap: 4rpx;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.terminal-active { border-color: #07C160; }
+
+.term-bar {
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: var(--color-text-sub);
+}
+
+.term-bar1 { width: 20rpx; }
+.term-bar2 { width: 13rpx; }
+
+.term-cursor {
+  width: 5rpx;
+  height: 10rpx;
+  background: var(--color-text-sub);
+  border-radius: 1rpx;
+  transition: background 0.2s;
+}
+
+.cursor-active { background: #07C160; }
+
+/* ===== 仪表盘图标（三个调节滑块） ===== */
+.icon-dashboard {
+  width: 40rpx;
+  height: 32rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.dash-row {
+  height: 6rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dash-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3rpx;
+  background: var(--color-border);
+  border-radius: 2rpx;
+}
+
+.dash-knob {
+  position: absolute;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--color-text-sub);
+  transform: translateX(-50%);
+  transition: background 0.2s;
+  z-index: 1;
+}
+
+.knob-active { background: #07C160; }
+
+/* ===== 通信监控图标（双向箭头）===== */
+.icon-monitor {
+  width: 40rpx;
+  height: 36rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.mon-up-arrow,
+.mon-down-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rpx;
+}
+
+.arrow-shaft {
+  width: 3rpx;
+  height: 12rpx;
+  border-radius: 2rpx;
+  background: var(--color-text-sub);
+  transition: background 0.2s;
+}
+
+.arrow-head {
+  width: 0;
+  height: 0;
+  border-left: 5rpx solid transparent;
+  border-right: 5rpx solid transparent;
+}
+
+.arrow-head-up {
+  border-bottom: 7rpx solid var(--color-text-sub);
+  transition: border-bottom-color 0.2s;
+}
+
+.arrow-head-down {
+  border-top: 7rpx solid var(--color-text-sub);
+  transition: border-top-color 0.2s;
+}
+
+.mon-node {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--color-text-sub);
+  transition: background 0.2s;
+  align-self: center;
+}
+
+.mon-active .arrow-shaft      { background: #07C160; }
+.mon-active .arrow-head-up    { border-bottom-color: #07C160; }
+.mon-active .arrow-head-down  { border-top-color: #07C160; }
+.mon-node-active               { background: #07C160; box-shadow: 0 0 6rpx rgba(7,193,96,0.5); }
+
+/* ===== iPhone 安全区域 ===== */
+.safe-area-bottom {
+  height: env(safe-area-inset-bottom);
+  height: constant(safe-area-inset-bottom);
+}

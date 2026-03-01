@@ -1,0 +1,650 @@
+.discovery-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg);
+}
+
+/* ===== 顶部固定栏 ===== */
+.sticky-header {
+  background: var(--color-card);
+  padding: 16rpx 24rpx 14rpx;
+  border-bottom: 1rpx solid var(--color-border);
+  box-shadow: var(--card-shadow);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+/* 第一行 */
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+/* ===== 合并扫描/停止按钮 ===== */
+.toggle-scan-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 32rpx;
+  border-radius: 40rpx;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-scan {
+  background: #07C160;
+}
+
+.btn-stop {
+  background: #FA5151;
+}
+
+.toggle-scan-icon {
+  font-size: 20rpx;
+  color: #fff;
+}
+
+.toggle-scan-text {
+  font-size: 26rpx;
+  color: #fff;
+}
+
+/* 扫描时的脉冲动画圆点 */
+@keyframes scan-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.4; }
+}
+
+.scan-pulse {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.8);
+  animation: scan-pulse 1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* ===== 排序按钮（两种方向状态） ===== */
+.sort-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 40rpx;
+  border: 1.5rpx solid;
+}
+
+.sort-desc {
+  border-color: #07C160;
+  background: rgba(7,193,96,0.06);
+}
+
+.sort-asc {
+  border-color: #FF9500;
+  background: rgba(255,149,0,0.06);
+}
+
+.sort-arrow {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.sort-desc .sort-arrow { color: #07C160; }
+.sort-asc  .sort-arrow { color: #FF9500; }
+
+.sort-text {
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.sort-desc .sort-text { color: #07C160; }
+.sort-asc  .sort-text { color: #FF9500; }
+
+/* 搜索框 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  height: 72rpx;
+  gap: 14rpx;
+}
+
+.search-icon {
+  font-size: 30rpx;
+  color: #bbb;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--color-text-main);
+  background: transparent;
+}
+
+.search-placeholder {
+  color: #bbb;
+  font-size: 26rpx;
+}
+
+.search-clear {
+  font-size: 24rpx;
+  color: #bbb;
+  padding: 8rpx;
+}
+
+/* 扫描状态行 */
+.scan-status-row {
+  margin-top: 14rpx;
+  min-height: 34rpx;
+}
+
+.scan-status {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.scanning-dot {
+  width: 14rpx;
+  height: 14rpx;
+  background: #07C160;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: blink 1.2s infinite;
+}
+
+.scan-status-text {
+  font-size: 22rpx;
+  color: #07C160;
+}
+
+/* 错误提示 */
+.err-tip {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.err-icon {
+  font-size: 24rpx;
+  color: #FA5151;
+}
+
+.err-text {
+  font-size: 22rpx;
+  color: #FA5151;
+}
+
+/* ===== 设备列表滚动区 ===== */
+.device-scroll {
+  flex: 1;
+  overflow: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.device-list {
+  padding: 20rpx 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+  gap: 20rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #bbb;
+  font-weight: 500;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #ccc;
+  text-align: center;
+}
+
+/* 扫描中动画圆圈 */
+@keyframes ring-pulse {
+  0%   { transform: scale(0.8); opacity: 0.9; }
+  50%  { transform: scale(1.15); opacity: 0.4; }
+  100% { transform: scale(0.8); opacity: 0.9; }
+}
+
+@keyframes ring-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.scanning-ring {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  border: 6rpx solid #07C160;
+  border-top-color: transparent;
+  animation: ring-rotate 1s linear infinite;
+  opacity: 0.6;
+}
+
+/* ===== 设备卡片 ===== */
+.device-card {
+  background: var(--color-card);
+  border-radius: 16rpx;
+  box-shadow: var(--card-shadow);
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.device-card-hover {
+  opacity: 0.8;
+  transform: scale(0.99);
+}
+
+/* ===== 信号强度可视化图标 ===== */
+.sig-col {
+  width: 80rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+  border-radius: 14rpx;
+  padding: 12rpx 8rpx 10rpx;
+}
+
+.sig-col.sig-strong { background: rgba(7,  193, 96,  0.08); }
+.sig-col.sig-medium { background: rgba(255, 149, 0,  0.08); }
+.sig-col.sig-weak   { background: rgba(250, 81,  81, 0.08); }
+
+/* 5 格柱状图 */
+.sig-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5rpx;
+  height: 40rpx;
+}
+
+.sig-bar {
+  width: 10rpx;
+  background: #E5E5E5;
+  border-radius: 3rpx 3rpx 2rpx 2rpx;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+/* 各格高度（由矮到高） */
+.sb1 { height: 12rpx; }
+.sb2 { height: 18rpx; }
+.sb3 { height: 25rpx; }
+.sb4 { height: 32rpx; }
+.sb5 { height: 40rpx; }
+
+/* 点亮颜色 —— 跟随整体信号等级 */
+.sig-col.sig-strong .sig-bar.lit { background: #07C160; }
+.sig-col.sig-medium .sig-bar.lit { background: #FF9500; }
+.sig-col.sig-weak   .sig-bar.lit { background: #FA5151; }
+
+/* dBm 数值 */
+.sig-dbm {
+  font-size: 18rpx;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  line-height: 1;
+}
+
+.sig-col.sig-strong .sig-dbm { color: #07C160; }
+.sig-col.sig-medium .sig-dbm { color: #FF9500; }
+.sig-col.sig-weak   .sig-dbm { color: #FA5151; }
+
+/* 质量标签 */
+.sig-label {
+  font-size: 16rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.sig-col.sig-strong .sig-label { color: #07C160; opacity: 0.8; }
+.sig-col.sig-medium .sig-label { color: #FF9500; opacity: 0.8; }
+.sig-col.sig-weak   .sig-label { color: #FA5151; opacity: 0.8; }
+
+/* 设备信息 */
+.device-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.device-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+/* ===== KRN 设备标题行（泊位编号  主机地址-本机地址） ===== */
+.krn-title-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6rpx;
+  line-height: 1.4;
+}
+
+/* 泊位编号：蓝色，较大字号，加粗 */
+.krn-title-berth {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-blue);
+  font-family: 'Courier New', monospace;
+  margin-right: 14rpx;
+}
+
+/* 主机地址：绿色 */
+.krn-title-master {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-green);
+  font-family: 'Courier New', monospace;
+}
+
+/* 连接符 - */
+.krn-title-dash {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #bbb;
+}
+
+/* 本机地址：橙色 */
+.krn-title-local {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-orange);
+  font-family: 'Courier New', monospace;
+}
+
+.device-mac {
+  font-size: 22rpx;
+  color: var(--color-text-sub);
+}
+
+.device-adv {
+  font-size: 20rpx;
+  font-family: 'Courier New', Courier, monospace;
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* KRN 解析失败占位 */
+.krn-parse-fail {
+  font-size: 20rpx;
+  color: #FF9500;
+  margin-top: 6rpx;
+}
+
+/* ===== KRN 广播数据解析展示 ===== */
+.device-card-krn {
+  align-items: flex-start;
+}
+
+.krn-broadcast {
+  margin-top: 10rpx;
+  width: 100%;
+}
+
+.krn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10rpx 20rpx;
+}
+
+.krn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.krn-label {
+  font-size: 18rpx;
+  color: var(--color-text-sub);
+  line-height: 1.2;
+}
+
+.krn-value {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-text-main);
+  font-family: 'Courier New', Courier, monospace;
+  line-height: 1.3;
+}
+
+.krn-time {
+  font-size: 20rpx;
+  letter-spacing: 0.5rpx;
+}
+
+/* 车位锁状态颜色 */
+.krn-val-green   { color: #07C160; }
+.krn-val-orange  { color: #FF9500; }
+
+/* 车位状态颜色：有车=橙色警示，无车=绿色空闲 */
+.krn-val-occupied { color: #FF9500; }
+.krn-val-free     { color: #07C160; }
+
+/* 连接按钮 */
+.connect-btn {
+  min-width: 112rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  border: 2rpx solid #07C160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 24rpx;
+}
+
+.connect-btn text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #07C160;
+  white-space: nowrap;
+}
+
+.connect-btn.btn-connecting {
+  border-color: #ccc;
+  background: #f8f8f8;
+}
+
+.connect-btn.btn-connecting text {
+  color: #ccc;
+}
+
+/* 已连接状态：显示红色断开 */
+.connect-btn.btn-connected {
+  border-color: #FA5151;
+  background: #FFF2F2;
+}
+
+.connect-btn.btn-connected text {
+  color: #FA5151;
+}
+
+.connect-btn-hover {
+  background: #07C160;
+}
+
+.connect-btn-hover text {
+  color: #fff;
+}
+
+.connect-btn.btn-connected.connect-btn-hover {
+  background: #FA5151;
+}
+
+.connect-btn.btn-connected.connect-btn-hover text {
+  color: #fff;
+}
+
+.list-bottom-pad {
+  height: 160rpx; /* 为底部 tabBar 留出空间 */
+}
+
+/* ===== RSSI 信号强度筛选滑动条 ===== */
+.rssi-filter {
+  margin-top: 16rpx;
+  background: #F4FBF7;
+  border-radius: 14rpx;
+  padding: 14rpx 16rpx 10rpx;
+  border: 1.5rpx solid #D8F0E4;
+}
+
+/* 标题行 */
+.filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.filter-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #555;
+}
+
+.filter-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.filter-badge {
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+}
+
+.badge-strong { background: rgba(7, 193, 96, 0.12);  color: #07C160; }
+.badge-medium { background: rgba(255, 149, 0, 0.12); color: #FF9500; }
+.badge-weak   { background: rgba(250, 81, 81, 0.12); color: #FA5151; }
+
+.filter-reset {
+  font-size: 22rpx;
+  color: #999;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #e0e0e0;
+  background: #fff;
+}
+
+/* 滑动条容器 */
+.slider-wrap {
+  position: relative;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  margin: 0 6rpx;
+}
+
+/* 渐变轨道 */
+.slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14rpx;
+  border-radius: 7rpx;
+  background: linear-gradient(to right, #FA5151 0%, #FF9500 45%, #07C160 100%);
+  box-shadow: inset 0 1rpx 4rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* 已过滤区域遮罩（左侧变暗，表示被过滤掉的弱信号区间） */
+.slider-filtered-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: rgba(220, 220, 220, 0.82);
+  border-radius: 7rpx 0 0 7rpx;
+}
+
+/* 拖拽把手 */
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2rpx 14rpx rgba(0, 0, 0, 0.22), 0 0 0 4rpx rgba(7, 193, 96, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.thumb-inner {
+  width: 4rpx;
+  height: 24rpx;
+  border-radius: 2rpx;
+  background: #07C160;
+  box-shadow: -6rpx 0 0 #07C160, 6rpx 0 0 #07C160;
+}
+
+/* 端点标注行 */
+.slider-endpoints {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.ep-label {
+  font-size: 20rpx;
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+}
+
+.ep-weak   { color: #FA5151; }
+.ep-strong { color: #07C160; }
+
+.ep-count {
+  font-size: 20rpx;
+  color: #888;
+  font-weight: 500;
+}

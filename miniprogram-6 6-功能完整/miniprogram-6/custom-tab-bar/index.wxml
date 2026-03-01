@@ -1,0 +1,86 @@
+<view class="tab-bar">
+  <!-- 安全区域占位 -->
+  <view class="tab-bar-border"></view>
+
+  <view class="tab-list">
+
+    <!-- Tab 0：搜索 -->
+    <view class="tab-item {{selected===0?'tab-active':''}}" bindtap="onTabTap" data-index="0" data-path="/pages/discovery/discovery">
+      <!-- 扫描图标：三条信号柱 -->
+      <view class="tab-icon">
+        <view class="icon-scan">
+          <view class="scan-bar sb1 {{selected===0?'bar-active':''}}"></view>
+          <view class="scan-bar sb2 {{selected===0?'bar-active':''}}"></view>
+          <view class="scan-bar sb3 {{selected===0?'bar-active':''}}"></view>
+          <view class="scan-bar sb4 {{selected===0?'bar-active':''}}"></view>
+          <view class="scan-arc {{selected===0?'arc-active':''}}"></view>
+        </view>
+      </view>
+      <text class="tab-label">搜索</text>
+      <view class="tab-indicator {{selected===0?'indicator-show':''}}"></view>
+    </view>
+
+    <!-- Tab 1：数据交互 -->
+    <view class="tab-item {{selected===1?'tab-active':''}}" bindtap="onTabTap" data-index="1" data-path="/pages/terminal/terminal">
+      <!-- 终端图标：命令行样式 -->
+      <view class="tab-icon">
+        <view class="icon-terminal {{selected===1?'terminal-active':''}}">
+          <view class="term-bar term-bar1"></view>
+          <view class="term-bar term-bar2"></view>
+          <view class="term-cursor {{selected===1?'cursor-active':''}}"></view>
+        </view>
+      </view>
+      <text class="tab-label">数据交互</text>
+      <view class="tab-indicator {{selected===1?'indicator-show':''}}"></view>
+      <!-- 连接状态小圆点 -->
+      <view class="conn-dot {{deviceConnected?'dot-on':''}}" wx:if="{{deviceConnected}}"></view>
+    </view>
+
+    <!-- Tab 2：状态设置 -->
+    <view class="tab-item {{selected===2?'tab-active':''}}" bindtap="onTabTap" data-index="2" data-path="/pages/dashboard/dashboard">
+      <!-- 仪表盘图标：三条调节滑块 -->
+      <view class="tab-icon">
+        <view class="icon-dashboard">
+          <view class="dash-row">
+            <view class="dash-line"></view>
+            <view class="dash-knob {{selected===2?'knob-active':''}}" style="left:60%"></view>
+          </view>
+          <view class="dash-row">
+            <view class="dash-line"></view>
+            <view class="dash-knob {{selected===2?'knob-active':''}}" style="left:30%"></view>
+          </view>
+          <view class="dash-row">
+            <view class="dash-line"></view>
+            <view class="dash-knob {{selected===2?'knob-active':''}}" style="left:75%"></view>
+          </view>
+        </view>
+      </view>
+      <text class="tab-label">设备查询</text>
+      <view class="tab-indicator {{selected===2?'indicator-show':''}}"></view>
+    </view>
+
+    <!-- Tab 3：通信监控 -->
+    <view class="tab-item {{selected===3?'tab-active':''}}" bindtap="onTabTap" data-index="3" data-path="/pages/monitor/monitor">
+      <!-- 监控图标：双向箭头 + 中心节点 -->
+      <view class="tab-icon">
+        <view class="icon-monitor">
+          <view class="mon-up-arrow {{selected===3?'mon-active':''}}">
+            <view class="arrow-shaft"></view>
+            <view class="arrow-head arrow-head-up"></view>
+          </view>
+          <view class="mon-node {{selected===3?'mon-node-active':''}}"></view>
+          <view class="mon-down-arrow {{selected===3?'mon-active':''}}">
+            <view class="arrow-head arrow-head-down"></view>
+            <view class="arrow-shaft"></view>
+          </view>
+        </view>
+      </view>
+      <text class="tab-label">通信监控</text>
+      <view class="tab-indicator {{selected===3?'indicator-show':''}}"></view>
+    </view>
+
+  </view>
+
+  <!-- iPhone 底部安全区域 -->
+  <view class="safe-area-bottom"></view>
+</view>

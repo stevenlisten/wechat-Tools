@@ -1,0 +1,144 @@
+<view class="page-wrap">
+
+  <!-- 空状态 -->
+  <view class="empty-wrap" wx:if="{{!hasDevices}}">
+    <view class="empty-icon">
+      <view class="ei-ring ei-r1"></view>
+      <view class="ei-ring ei-r2"></view>
+      <view class="ei-ring ei-r3"></view>
+      <view class="ei-dot"></view>
+    </view>
+    <text class="empty-title">暂无已连接设备</text>
+    <text class="empty-sub">请先在"搜索"页面连接设备</text>
+  </view>
+
+  <!-- 设备卡片列表 -->
+  <scroll-view class="cards-scroll" scroll-y wx:else>
+
+    <view
+      class="device-card"
+      wx:for="{{cards}}"
+      wx:for-item="card"
+      wx:for-index="ci"
+      wx:key="deviceId"
+    >
+      <!-- 卡片头部 -->
+      <view class="card-header">
+        <view class="conn-dot {{card.connected ? 'dot-on' : 'dot-off'}}"></view>
+        <view class="header-info">
+          <text class="device-name">{{card.name}}</text>
+          <text class="device-sn">SN: {{card.sn}}</text>
+        </view>
+        <view class="header-right">
+          <text class="conn-status {{card.connected ? 'status-on' : 'status-off'}}">
+            {{card.connected ? '已连接' : '已断开'}}
+          </text>
+          <view class="btn-clear" hover-class="btn-hover" bindtap="clearLogs" data-ci="{{ci}}">清空</view>
+        </view>
+      </view>
+
+      <!-- ═══ 对话框 1：全部通信日志 ═══ -->
+      <view class="panel-wrap">
+        <view class="panel-titlebar">
+          <view class="panel-dot dot-gray"></view>
+          <text class="panel-label">全部通信日志</text>
+          <text class="panel-badge">{{card.allLogs.length}}</text>
+        </view>
+        <scroll-view
+          class="log-scroll"
+          scroll-y
+          scroll-into-view="{{card.allScrollId}}"
+          scroll-with-animation="{{false}}"
+          enhanced="{{true}}"
+          show-scrollbar="{{false}}"
+        >
+          <view class="log-list">
+            <view
+              wx:for="{{card.allLogs}}"
+              wx:for-item="msg"
+              wx:for-index="mi"
+              wx:key="id"
+              id="al{{card.idSafe}}{{msg.id}}"
+              class="log-row log-{{msg.type}}"
+            >
+              <text class="log-text">{{msg.text}}</text>
+            </view>
+            <view class="log-pad"></view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- ═══ 对话框 2：下发数据记录 ═══ -->
+      <view class="panel-wrap">
+        <view class="panel-titlebar">
+          <view class="panel-dot dot-blue"></view>
+          <text class="panel-label">下发数据记录</text>
+          <text class="panel-badge">{{card.dataLogs.length}}</text>
+        </view>
+        <view class="chat-list">
+
+          <!-- 空占位 -->
+          <view class="chat-empty" wx:if="{{card.dataLogs.length === 0}}">
+            <text class="chat-empty-text">暂无下发记录，等待指令...</text>
+          </view>
+
+          <view
+            wx:for="{{card.dataLogs}}"
+            wx:for-item="msg"
+            wx:for-index="di"
+            wx:key="id"
+            class="tx-item"
+          >
+            <!-- 时间戳 -->
+            <view class="tx-header">
+              <text class="dir-badge badge-up">↓ 下发至设备</text>
+              <text class="msg-time">{{msg.time}}</text>
+            </view>
+
+            <!-- ① 加密前明文 JSON -->
+            <view class="tx-block">
+              <view class="seg-label">
+                <view class="seg-dot sdot-green"></view>
+                <text class="seg-title">加密前数据</text>
+              </view>
+              <text class="bubble-text">{{msg.payload}}</text>
+            </view>
+
+            <!-- ② MD5 输入原始字符串 -->
+            <view class="tx-block" wx:if="{{msg.keyRaw}}">
+              <view class="seg-label">
+                <view class="seg-dot sdot-gray"></view>
+                <text class="seg-title">MD5 原始串</text>
+              </view>
+              <text class="enc-key-text">{{msg.keyRaw}}</text>
+            </view>
+
+            <!-- ③ 加密密钥（MD5前16位） -->
+            <view class="tx-block" wx:if="{{msg.key}}">
+              <view class="seg-label">
+                <view class="seg-dot sdot-yellow"></view>
+                <text class="seg-title">加密密钥 (MD5前16位)</text>
+              </view>
+              <text class="enc-key-text">{{msg.key}}</text>
+            </view>
+
+            <!-- ④ BLE 实际发送内容（加密后 HEX） -->
+            <view class="tx-block" wx:if="{{msg.encHex}}">
+              <view class="seg-label">
+                <view class="seg-dot sdot-red"></view>
+                <text class="seg-title">BLE 发送内容 (HEX)</text>
+              </view>
+              <text class="enc-hex-text">{{msg.encHex}}</text>
+            </view>
+          </view>
+
+        </view>
+      </view>
+
+    </view>
+
+    <!-- 底部安全区 -->
+    <view class="bottom-safe"></view>
+  </scroll-view>
+
+</view>

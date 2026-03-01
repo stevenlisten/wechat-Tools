@@ -1,0 +1,26 @@
+{
+  "light": {
+    "navBgColor": "#ffffff",
+    "navTxtColor": "black",
+    "bgColor": "#F6F6F6",
+    "bgTxtStyle": "light",
+    "tabBgColor": "#ffffff",
+    "tabTxtColor": "#aaaaaa",
+    "tabSelColor": "#07C160",
+    "cardBgColor": "#ffffff",
+    "mainTxtColor": "#333333",
+    "subTxtColor": "#999999"
+  },
+  "dark": {
+    "navBgColor": "#191919",
+    "navTxtColor": "white",
+    "bgColor": "#111111",
+    "bgTxtStyle": "dark",
+    "tabBgColor": "#191919",
+    "tabTxtColor": "#7a7a7a",
+    "tabSelColor": "#07C160",
+    "cardBgColor": "#1e1e1e",
+    "mainTxtColor": "#dfdfdf",
+    "subTxtColor": "#888888"
+  }
+}

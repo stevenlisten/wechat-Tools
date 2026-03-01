@@ -1,0 +1,87 @@
+<view class="login-page">
+
+  <!-- Logo 区域 -->
+  <view class="logo-area">
+    <view class="logo-icon">
+      <view class="logo-inner">
+        <view class="logo-bar logo-bar1"></view>
+        <view class="logo-bar logo-bar2"></view>
+        <view class="logo-bar logo-bar3"></view>
+      </view>
+    </view>
+    <text class="app-name">BLE Manager</text>
+    <text class="app-sub">蓝牙设备管理平台</text>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-area">
+    <!-- 账号输入 -->
+    <view class="input-row">
+      <view class="input-icon-wrap">
+        <view class="icon-user"></view>
+      </view>
+      <input
+        class="input-field"
+        placeholder="请输入账号"
+        placeholder-class="placeholder"
+        value="{{account}}"
+        bindinput="onAccountInput"
+        confirm-type="next"
+      />
+      <view class="clear-btn" bindtap="clearAccount" wx:if="{{account}}">
+        <text class="clear-icon">✕</text>
+      </view>
+    </view>
+
+    <!-- 密码输入 -->
+    <view class="input-row">
+      <view class="input-icon-wrap">
+        <view class="icon-lock"></view>
+      </view>
+      <input
+        class="input-field"
+        placeholder="请输入密码"
+        placeholder-class="placeholder"
+        password="{{true}}"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+        confirm-type="done"
+        bindconfirm="handleLogin"
+      />
+      <view class="clear-btn" bindtap="clearPassword" wx:if="{{password}}">
+        <text class="clear-icon">✕</text>
+      </view>
+    </view>
+
+    <!-- 复选框组 -->
+    <view class="checkbox-group">
+      <view class="checkbox-item" bindtap="toggleRemember">
+        <view class="custom-checkbox {{rememberDevice ? 'checked' : ''}}">
+          <text class="check-mark" wx:if="{{rememberDevice}}">✓</text>
+        </view>
+        <text class="checkbox-label">记住设备</text>
+      </view>
+      <view class="checkbox-item" bindtap="toggleAutoLogin">
+        <view class="custom-checkbox {{autoLogin ? 'checked' : ''}}">
+          <text class="check-mark" wx:if="{{autoLogin}}">✓</text>
+        </view>
+        <text class="checkbox-label">自动登录</text>
+      </view>
+    </view>
+
+    <!-- 登录按钮 -->
+    <button
+      class="login-btn"
+      hover-class="login-btn-hover"
+      bindtap="handleLogin"
+      loading="{{loading}}"
+    >登 录</button>
+  </view>
+
+  <!-- 底部版本信息 -->
+  <view class="footer">
+    <text class="footer-text">版本号：V1.0.0</text>
+    <text class="footer-text">技术支持：BLE Tech Co., Ltd.</text>
+  </view>
+
+</view>

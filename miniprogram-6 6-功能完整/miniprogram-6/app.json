@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/discovery/discovery",
+    "pages/terminal/terminal",
+    "pages/dashboard/dashboard",
+    "pages/monitor/monitor"
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#aaaaaa",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/discovery/discovery", "text": "搜索" },
+      { "pagePath": "pages/terminal/terminal",   "text": "数据交互" },
+      { "pagePath": "pages/dashboard/dashboard",  "text": "设备查询" },
+      { "pagePath": "pages/monitor/monitor",      "text": "通信监控" }
+    ]
+  },
+  "window": {
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTextStyle": "@navTxtColor",
+    "navigationBarTitleText": "科瑞呐全能干。",
+    "backgroundColor": "@bgColor",
+    "backgroundTextStyle": "@bgTxtStyle"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "蓝牙扫描需要位置权限，用于发现附近设备"
+    }
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

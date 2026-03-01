@@ -1,0 +1,238 @@
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: 0 56rpx;
+  position: relative;
+}
+
+/* ===== Logo 区域 ===== */
+.logo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 120rpx;
+  gap: 20rpx;
+}
+
+.logo-icon {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(135deg, #09D460 0%, #07C160 100%);
+  box-shadow: 0 12rpx 40rpx rgba(7, 193, 96, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-inner {
+  display: flex;
+  align-items: flex-end;
+  gap: 5rpx;
+  height: 60rpx;
+}
+
+.logo-bar {
+  width: 12rpx;
+  border-radius: 4rpx;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.logo-bar1 { height: 24rpx; }
+.logo-bar2 { height: 42rpx; }
+.logo-bar3 { height: 60rpx; }
+
+.app-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--color-text-main);
+  letter-spacing: 2rpx;
+}
+
+.app-sub {
+  font-size: 24rpx;
+  color: var(--color-text-sub);
+  margin-top: -6rpx;
+}
+
+/* ===== 表单区域 ===== */
+.form-area {
+  width: 100%;
+  margin-top: 80rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.input-row {
+  height: 100rpx;
+  background: var(--color-card);
+  border-radius: 16rpx;
+  border: 2rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  gap: 16rpx;
+}
+
+.input-icon-wrap {
+  width: 36rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 用户图标 */
+.icon-user {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  border: 3rpx solid #bbb;
+  position: relative;
+}
+.icon-user::after {
+  content: '';
+  position: absolute;
+  width: 44rpx;
+  height: 20rpx;
+  border-radius: 10rpx 10rpx 0 0;
+  border: 3rpx solid #bbb;
+  border-bottom: none;
+  bottom: -22rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 锁图标 */
+.icon-lock {
+  width: 26rpx;
+  height: 22rpx;
+  background: #bbb;
+  border-radius: 4rpx;
+  position: relative;
+}
+.icon-lock::before {
+  content: '';
+  position: absolute;
+  width: 18rpx;
+  height: 14rpx;
+  border: 3rpx solid #bbb;
+  border-bottom: none;
+  border-radius: 10rpx 10rpx 0 0;
+  top: -14rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.input-field {
+  flex: 1;
+  font-size: 30rpx;
+  color: var(--color-text-main);
+  background: transparent;
+}
+
+.placeholder {
+  color: #bbb;
+  font-size: 28rpx;
+}
+
+.clear-btn {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clear-icon {
+  font-size: 24rpx;
+  color: #ccc;
+}
+
+/* ===== 复选框组 ===== */
+.checkbox-group {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4rpx;
+  margin-top: 4rpx;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.custom-checkbox {
+  width: 36rpx;
+  height: 36rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: 8rpx;
+  background: var(--color-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.custom-checkbox.checked {
+  background: #07C160;
+  border-color: #07C160;
+}
+
+.check-mark {
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: 700;
+}
+
+.checkbox-label {
+  font-size: 26rpx;
+  color: var(--color-text-sub);
+}
+
+/* ===== 登录按钮 ===== */
+.login-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(90deg, #09D460 0%, #07C160 100%);
+  border-radius: 48rpx;
+  border: none;
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  box-shadow: 0 8rpx 32rpx rgba(7, 193, 96, 0.4);
+  margin-top: 16rpx;
+}
+
+.login-btn::after {
+  border: none;
+}
+
+.login-btn-hover {
+  opacity: 0.7;
+  transform: scale(0.98);
+}
+
+/* ===== 底部版权 ===== */
+.footer {
+  position: absolute;
+  bottom: 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.footer-text {
+  font-size: 22rpx;
+  color: #ccc;
+  text-align: center;
+}

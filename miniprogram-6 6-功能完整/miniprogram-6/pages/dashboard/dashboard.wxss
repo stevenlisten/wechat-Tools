@@ -1,0 +1,462 @@
+/* ===== 整体布局 ===== */
+.query-page {
+  height: calc(100vh - 100rpx - env(safe-area-inset-bottom));
+  height: calc(100vh - 100rpx - constant(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* ===== 顶部搜索区 ===== */
+.search-section {
+  flex-shrink: 0;
+  background: var(--color-card);
+  padding: 20rpx 24rpx 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+  z-index: 10;
+}
+
+.search-bar-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: 48rpx;
+  padding: 0 8rpx 0 0;
+  height: 80rpx;
+  gap: 0;
+}
+
+.search-icon-box {
+  width: 72rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.search-icon {
+  font-size: 34rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+  color: var(--color-text-main);
+  background: transparent;
+}
+
+.search-placeholder {
+  color: #bbb;
+  font-size: 26rpx;
+}
+
+.search-btn {
+  flex-shrink: 0;
+  height: 64rpx;
+  padding: 0 28rpx;
+  background: #ddd;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-btn text {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #fff;
+}
+
+.search-btn.search-btn-active {
+  background: linear-gradient(135deg, #1677FF, #0E5FE0);
+  box-shadow: 0 4rpx 16rpx rgba(22, 119, 255, 0.35);
+}
+
+/* ===== 快捷标签 ===== */
+.quick-tags {
+  margin-top: 16rpx;
+  width: 100%;
+}
+
+.tag-list {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  padding: 0 4rpx 4rpx;
+  width: max-content;
+}
+
+.dev-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 24rpx;
+  background: var(--color-bg);
+  border-radius: 30rpx;
+  border: 1rpx solid var(--color-border);
+  transition: all 0.2s ease;
+}
+
+.dev-tag.tag-active {
+  background: #EBF5FF;
+  border-color: #1677FF;
+  box-shadow: 0 4rpx 10rpx rgba(22, 119, 255, 0.15);
+}
+
+.dev-tag.tag-active .tag-text {
+  color: #1677FF;
+  font-weight: 700;
+}
+
+.tag-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-on  { background: #07C160; box-shadow: 0 0 6rpx rgba(7,193,96,0.5); }
+.dot-off { background: #CCC; }
+
+.tag-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+/* ===== 地图区域 ===== */
+.map-section {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.device-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* 重置按钮 */
+.map-ctrl {
+  position: absolute;
+  right: 20rpx;
+  bottom: 30rpx;
+}
+
+.ctrl-btn {
+  width: 72rpx;
+  height: 72rpx;
+  background: rgba(255,255,255,0.95);
+  border-radius: 50%;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctrl-icon-crosshair {
+  width: 36rpx;
+  height: 36rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crosshair-h {
+  position: absolute;
+  width: 100%;
+  height: 3rpx;
+  background: #1677FF;
+  border-radius: 2rpx;
+}
+
+.crosshair-v {
+  position: absolute;
+  width: 3rpx;
+  height: 100%;
+  background: #1677FF;
+  border-radius: 2rpx;
+}
+
+.crosshair-dot {
+  position: absolute;
+  width: 10rpx;
+  height: 10rpx;
+  background: #1677FF;
+  border-radius: 50%;
+}
+
+/* 未定位蒙层 */
+.map-tip {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(244,246,251,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-tip-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.tip-icon { font-size: 64rpx; }
+
+.tip-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* ===== 底部结果区 ===== */
+.result-section {
+  flex-shrink: 0;
+  background: transparent;
+  padding: 16rpx 20rpx 20rpx;
+  max-height: 380rpx;
+}
+
+/* 搜索中 loading */
+.result-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.06);
+}
+
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #e0e5ef;
+  border-top-color: #1677FF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* ===== 设备卡片 ===== */
+.device-card {
+  background: var(--color-card);
+  border-radius: 20rpx;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  transform: translateY(20rpx);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.device-card.card-show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx 16rpx;
+}
+
+.card-id-name {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.id-badge {
+  background: #EBF5FF;
+  border-radius: 8rpx;
+  padding: 6rpx 14rpx;
+}
+
+.id-badge-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #1677FF;
+  letter-spacing: 1rpx;
+}
+
+.card-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+/* 状态胶囊 */
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 30rpx;
+}
+
+.pill-online  { background: #E8FAF0; }
+.pill-offline { background: #F5F5F5; }
+
+.pill-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+}
+
+.pill-online .pill-dot  { background: #07C160; }
+.pill-offline .pill-dot { background: #CCC; }
+
+.pill-text { font-size: 22rpx; font-weight: 600; }
+.pill-online .pill-text  { color: #07C160; }
+.pill-offline .pill-text { color: #AAA; }
+
+.card-divider {
+  height: 1rpx;
+  background: #F4F4F4;
+  margin: 0 28rpx;
+}
+
+/* 信息列表 */
+.card-info-list {
+  padding: 12rpx 28rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-label {
+  font-size: 26rpx;
+  color: #999;
+  flex-shrink: 0;
+  width: 140rpx;
+}
+
+.info-val {
+  font-size: 26rpx;
+  color: var(--color-text-main);
+  text-align: right;
+  flex: 1;
+}
+
+.color-blue { color: #1677FF; font-weight: 600; }
+
+/* 导航按钮 */
+.card-footer {
+  padding: 12rpx 28rpx 24rpx;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #1677FF, #0E5FE0);
+  border-radius: 40rpx;
+  box-shadow: 0 6rpx 20rpx rgba(22,119,255,0.35);
+}
+
+.nav-btn-icon { font-size: 32rpx; }
+
+.nav-btn-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+/* ===== 未找到提示 ===== */
+.empty-card {
+  background: var(--color-card);
+  border-radius: 20rpx;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0;
+  gap: 14rpx;
+}
+
+.empty-icon { font-size: 60rpx; }
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #aaa;
+}
+
+/* ===== 默认设备列表提示 ===== */
+.hint-card {
+  background: var(--color-card);
+  border-radius: 20rpx;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  padding: 8rpx 0;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 28rpx;
+  gap: 14rpx;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.hint-row:last-child { border-bottom: none; }
+
+.hint-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hint-id {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1677FF;
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.hint-name {
+  font-size: 26rpx;
+  color: var(--color-text-main);
+  flex: 1;
+}
+
+.hint-dist {
+  font-size: 24rpx;
+  color: #999;
+  flex-shrink: 0;
+}
+
+/* ===== 通用交互 ===== */
+.btn-press { opacity: 0.7; }

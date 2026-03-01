@@ -1,0 +1,46 @@
+/* 全局样式变量 */
+page {
+  /* 基础品牌色（双模式通用） */
+  --color-green: #07C160;
+  --color-red: #FA5151;
+  --color-blue: #2979FF;
+  --color-orange: #FF9500;
+  
+  /* 默认浅色模式变量 */
+  --color-bg: #F6F6F6;
+  --color-card: #ffffff;
+  --color-text-main: #333333;
+  --color-text-sub: #999999;
+  --color-border: #eeeeee;
+  --card-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  --card-radius: 20rpx;
+
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text-main);
+  box-sizing: border-box;
+}
+
+/* 深色模式变量覆盖 */
+@media (prefers-color-scheme: dark) {
+  page {
+    --color-bg: #111111;
+    --color-card: #1e1e1e;
+    --color-text-main: #dfdfdf;
+    --color-text-sub: #888888;
+    --color-border: #2c2c2c;
+    --card-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* 通用卡片样式使用变量 */
+.card {
+  background: var(--color-card);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* 通用按钮点击态 */
+.btn-hover {
+  opacity: 0.7;
+}

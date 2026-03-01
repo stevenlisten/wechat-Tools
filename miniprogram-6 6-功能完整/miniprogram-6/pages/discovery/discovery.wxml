@@ -1,0 +1,208 @@
+<view class="discovery-page">
+
+  <!-- 顶部固定栏 -->
+  <view class="sticky-header">
+
+    <!-- 第一行：操作控制 -->
+    <view class="ctrl-row">
+
+      <!-- 合并扫描/停止为单个状态反转按钮 -->
+      <view
+        class="toggle-scan-btn {{isScanning ? 'btn-stop' : 'btn-scan'}}"
+        hover-class="btn-hover"
+        bindtap="toggleScan"
+      >
+        <view class="scan-pulse" wx:if="{{isScanning}}"></view>
+        <text class="toggle-scan-icon">{{isScanning ? '■' : '▶'}}</text>
+        <text class="toggle-scan-text">{{isScanning ? '停止' : '搜索'}}</text>
+      </view>
+
+      <!-- 排序按钮：两种状态（由大→小 / 由小→大） -->
+      <view
+        class="sort-btn {{sortAsc ? 'sort-asc' : 'sort-desc'}}"
+        hover-class="btn-hover"
+        bindtap="toggleSort"
+      >
+        <text class="sort-arrow">{{sortAsc ? '↑' : '↓'}}</text>
+        <text class="sort-text">{{sortAsc ? '弱→强' : '强→弱'}}</text>
+      </view>
+
+    </view>
+
+    <!-- 第二行：搜索框 -->
+    <view class="search-bar">
+      <view class="search-icon">🔍</view>
+      <input
+        class="search-input"
+        placeholder="搜索设备名称或 MAC / UUID..."
+        placeholder-class="search-placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onSearch"
+      />
+      <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</view>
+    </view>
+
+    <!-- 信号强度筛选滑动条 -->
+    <view class="rssi-filter">
+      <view class="filter-header">
+        <text class="filter-title">信号强度筛选</text>
+        <view class="filter-right">
+          <view class="filter-badge {{rssiThreshold >= -65 ? 'badge-strong' : rssiThreshold >= -80 ? 'badge-medium' : 'badge-weak'}}">
+            <text>{{rssiThreshold}} dBm</text>
+          </view>
+          <view class="filter-reset" bindtap="resetRssiFilter" wx:if="{{rssiThreshold > -100}}">
+            <text>重置</text>
+          </view>
+        </view>
+      </view>
+      <view class="slider-wrap" id="rssi-slider" bindtouchstart="onSliderTouchStart" catchtouchmove="onSliderTouchMove">
+        <view class="slider-track">
+          <view class="slider-filtered-mask" style="width: {{sliderPercent}}%;"></view>
+        </view>
+        <view class="slider-thumb" style="left: {{sliderPercent}}%;">
+          <view class="thumb-inner"></view>
+        </view>
+      </view>
+      <view class="slider-endpoints">
+        <text class="ep-label ep-weak">弱 -100</text>
+        <text class="ep-count">{{rssiThreshold > -100 ? '已过滤，' : ''}}显示 {{filteredDevices.length}}/{{totalFound}} 个</text>
+        <text class="ep-label ep-strong">强 -30</text>
+      </view>
+    </view>
+
+    <!-- 状态行 -->
+    <view class="scan-status-row">
+      <view class="scan-status" wx:if="{{isScanning}}">
+        <view class="scanning-dot"></view>
+        <text class="scan-status-text">正在搜索... 已发现 {{totalFound}} 个 · 每秒刷新</text>
+      </view>
+      <view class="err-tip" wx:elif="{{errMsg}}">
+        <text class="err-icon">⚠</text>
+        <text class="err-text">{{errMsg}}</text>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 设备列表 -->
+  <scroll-view
+    class="device-scroll"
+    scroll-y
+    enhanced
+    enable-passive
+    show-scrollbar="{{false}}"
+  >
+    <!-- 扫描中 & 暂无结果 -->
+    <view class="empty-state" wx:if="{{isScanning && filteredDevices.length === 0}}">
+      <view class="scanning-ring"></view>
+      <text class="empty-text">正在搜索附近蓝牙设备...</text>
+      <text class="empty-sub">请确保目标设备已开启蓝牙广播</text>
+    </view>
+
+    <!-- 未扫描 & 无结果 -->
+    <view class="empty-state" wx:elif="{{!isScanning && filteredDevices.length === 0}}">
+      <view class="empty-icon">📡</view>
+      <text class="empty-text">暂无设备</text>
+      <text class="empty-sub">点击「搜索」开始扫描附近蓝牙设备</text>
+    </view>
+
+    <!-- 设备卡片列表 -->
+    <view class="device-list">
+      <view
+        class="device-card {{item.isKRN ? 'device-card-krn' : ''}}"
+        wx:for="{{filteredDevices}}"
+        wx:key="deviceId"
+        hover-class="device-card-hover"
+      >
+        <!-- 左：信号强度可视化 -->
+        <view class="sig-col sig-{{item.rssiLevel}}">
+          <!-- 5 格柱状信号图标 -->
+          <view class="sig-bars">
+            <view class="sig-bar sb1 {{item.rssiSignalBars >= 1 ? 'lit' : ''}}"></view>
+            <view class="sig-bar sb2 {{item.rssiSignalBars >= 2 ? 'lit' : ''}}"></view>
+            <view class="sig-bar sb3 {{item.rssiSignalBars >= 3 ? 'lit' : ''}}"></view>
+            <view class="sig-bar sb4 {{item.rssiSignalBars >= 4 ? 'lit' : ''}}"></view>
+            <view class="sig-bar sb5 {{item.rssiSignalBars >= 5 ? 'lit' : ''}}"></view>
+          </view>
+          <!-- 数值 -->
+          <text class="sig-dbm">{{item.rssi}}</text>
+          <!-- 质量标签 -->
+          <text class="sig-label">{{item.rssiLabel}}</text>
+        </view>
+
+        <!-- 中：设备信息 -->
+        <view class="device-info">
+
+          <!-- KRN 已解析：标题行显示 泊位编号  主机地址-本机地址 -->
+          <view class="krn-title-line" wx:if="{{item.isKRN && item.krnData}}">
+            <text class="krn-title-berth">{{item.krnData.berthNum}}</text>
+            <text class="krn-title-master">{{item.krnData.masterAddr}}</text>
+            <text class="krn-title-dash">-</text>
+            <text class="krn-title-local">{{item.krnData.localAddr}}</text>
+          </view>
+
+          <!-- KRN 解析中 / 非 KRN 设备：显示原始设备名 -->
+          <text class="device-name" wx:else>{{item.name}}</text>
+
+          <!-- 非 KRN 设备：显示 MAC 和原始广播数据 -->
+          <text class="device-mac" wx:if="{{!item.isKRN}}">{{item.mac}}</text>
+          <text class="device-adv" wx:if="{{!item.isKRN && item.adv}}">{{item.adv}}</text>
+
+          <!-- KRN 解析失败提示（调试用） -->
+          <text class="krn-parse-fail" wx:if="{{item.isKRN && !item.krnData}}">广播数据解析中...</text>
+
+          <!-- KRN_Vehicle_Detector 广播数据解析（替代旧内容） -->
+          <view class="krn-broadcast" wx:if="{{item.krnData}}">
+            <view class="krn-grid">
+              <view class="krn-field">
+                <text class="krn-label">主机地址</text>
+                <text class="krn-value">{{item.krnData.masterAddr}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">本机地址</text>
+                <text class="krn-value">{{item.krnData.localAddr}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">车位锁状态</text>
+                <text class="krn-value {{item.krnData.lockStatusClass}}">{{item.krnData.lockStatusText}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">泊位编号</text>
+                <text class="krn-value">{{item.krnData.berthNum}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">固件版本</text>
+                <text class="krn-value">{{item.krnData.firmwareVer}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">硬件版本</text>
+                <text class="krn-value">{{item.krnData.hardwareVer}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">车位状态</text>
+                <text class="krn-value {{item.krnData.parkStatusClass}}">{{item.krnData.parkStatusText}}</text>
+              </view>
+              <view class="krn-field">
+                <text class="krn-label">时间</text>
+                <text class="krn-value krn-time">{{item.krnData.timeStr}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 右：连接/断开按钮 -->
+        <view
+          class="connect-btn {{item.deviceState === 'connected' ? 'btn-connected' : item.deviceState === 'connecting' ? 'btn-connecting' : ''}}"
+          hover-class="connect-btn-hover"
+          bindtap="onConnectBtnTap"
+          data-device="{{item}}"
+        >
+          <text>{{item.deviceState === 'connected' ? '断开' : item.deviceState === 'connecting' ? '连接中' : '连接'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="list-bottom-pad"></view>
+  </scroll-view>
+
+</view>

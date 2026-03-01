@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小程序原型图 - 蓝牙设备管理</title>
+  <style>
+    /* ===== 全局重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+      background: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+    h1.page-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+
+    /* ===== 导航标签 ===== */
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .tab-btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #666;
+      background: transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #07C160;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(7,193,96,0.35);
+    }
+
+    /* ===== 手机框架 ===== */
+    .phone-wrapper {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .phone-frame {
+      width: 375px;
+      border-radius: 40px;
+      background: #fff;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18), 0 0 0 8px #222, 0 0 0 10px #555;
+      overflow: hidden;
+      position: relative;
+      display: none;
+    }
+    .phone-frame.visible { display: block; }
+
+    /* 状态栏 */
+    .status-bar {
+      height: 44px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      position: relative;
+      z-index: 10;
+    }
+    .status-bar .notch {
+      width: 120px;
+      height: 28px;
+      background: #111;
+      border-radius: 0 0 18px 18px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 0;
+    }
+    .status-icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+
+    /* 导航栏 */
+    .nav-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fff;
+      position: relative;
+    }
+    .nav-bar .back-btn {
+      position: absolute;
+      left: 16px;
+      font-size: 14px;
+      color: #07C160;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* 页面内容区 */
+    .page-content {
+      height: 700px;
+      overflow-y: auto;
+      background: #F6F6F6;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page-content::-webkit-scrollbar { display: none; }
+
+    /* ===== 通用样式变量 ===== */
+    :root {
+      --green: #07C160;
+      --red: #FA5151;
+      --text: #333333;
+      --gray: #999;
+      --card-radius: 12px;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* ============================================================
+       页面 1：登录页 (Login)
+    ============================================================ */
+    .login-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100%;
+      background: #fff;
+      padding: 0 28px;
+      position: relative;
+    }
+    .login-logo-area {
+      margin-top: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .login-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #07C160 0%, #05a050 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(7,193,96,0.3);
+    }
+    .login-logo svg { width: 44px; height: 44px; fill: #fff; }
+    .login-app-name { font-size: 22px; font-weight: 700; color: #222; }
+    .login-app-sub { font-size: 12px; color: #999; margin-top: 2px; }
+
+    .login-form {
+      width: 100%;
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .input-row {
+      height: 52px;
+      background: #F6F6F6;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+      border: 1.5px solid #eee;
+    }
+    .input-row .icon { font-size: 17px; color: #bbb; flex-shrink: 0; }
+    .input-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      color: #333;
+    }
+    .input-row input::placeholder { color: #bbb; }
+    .input-row .clear-btn { font-size: 16px; color: #ccc; cursor: pointer; }
+
+    .checkbox-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+    }
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #ddd;
+      border-radius: 4px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .custom-checkbox.checked { background: var(--green); border-color: var(--green); }
+    .custom-checkbox.checked::after { content: '✓'; font-size: 11px; color: #fff; }
+
+    .login-btn {
+      margin-top: 28px;
+      width: 100%;
+      height: 50px;
+      background: linear-gradient(90deg, #09D460 0%, #07C160 100%);
+      border-radius: 25px;
+      border: none;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(7,193,96,0.35);
+      letter-spacing: 2px;
+    }
+
+    .login-footer {
+      position: absolute;
+      bottom: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #ccc;
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+       页面 2：蓝牙搜索页 (Discovery)
+    ============================================================ */
+    .discovery-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .discovery-ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .scan-toggle { display: flex; gap: 6px; }
+    .scan-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .scan-btn.active { background: var(--green); color: #fff; }
+    .scan-btn.inactive { background: #f0f0f0; color: #999; }
+    .sort-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+    .toggle-track {
+      width: 38px;
+      height: 21px;
+      border-radius: 11px;
+      background: var(--green);
+      position: relative;
+      cursor: pointer;
+    }
+    .toggle-track.off { background: #ddd; }
+    .toggle-thumb {
+      width: 17px;
+      height: 17px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: right 0.2s;
+    }
+    .toggle-track.off .toggle-thumb { right: auto; left: 2px; }
+
+    .discovery-search {
+      display: flex;
+      align-items: center;
+      background: #F6F6F6;
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 36px;
+      gap: 8px;
+    }
+    .discovery-search span { font-size: 14px; color: #bbb; }
+    .discovery-search input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .device-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .device-card {
+      background: #fff;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rssi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 2px;
+    }
+    .rssi-icon .rssi-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 20px;
+    }
+    .rssi-bar {
+      width: 4px;
+      border-radius: 1px;
+    }
+    .rssi-icon .rssi-val { font-size: 9px; font-weight: 600; }
+
+    .device-info { flex: 1; min-width: 0; }
+    .device-name { font-size: 14px; font-weight: 600; color: #222; }
+    .device-mac { font-size: 11px; color: #999; margin-top: 2px; }
+    .device-adv {
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      background: #F6F6F6;
+      color: #666;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .connect-btn {
+      min-width: 56px;
+      height: 30px;
+      border-radius: 15px;
+      border: 1.5px solid var(--green);
+      background: transparent;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .connect-btn:hover { background: var(--green); color: #fff; }
+
+    /* ============================================================
+       页面 3：终端交互页 (Terminal)
+    ============================================================ */
+    .terminal-page {
+      display: flex;
+      flex-direction: column;
+      height: 700px;
+      background: #111;
+    }
+    .terminal-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .terminal-title {
+      padding: 8px 14px;
+      background: #1A1A1A;
+      font-size: 12px;
+      font-weight: 600;
+      color: #aaa;
+      font-family: 'Courier New', monospace;
+      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .terminal-title span { font-size: 10px; color: #555; }
+    .terminal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      -webkit-overflow-scrolling: touch;
+    }
+    .terminal-body::-webkit-scrollbar { display: none; }
+    .terminal-line-out { color: #4EC94E; }
+    .terminal-line-in { color: #F5C518; }
+    .terminal-line-sys { color: #555; font-style: italic; }
+
+    .terminal-divider {
+      height: 36px;
+      background: #1A1A1A;
+      border-top: 1px solid #333;
+      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .terminal-divider span { font-size: 11px; color: #666; }
+
+    .terminal-input-bar {
+      position: relative;
+      z-index: 100;
+      height: 54px;
+      background: #1A1A1A;
+      border-top: 1px solid #333;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .terminal-input {
+      flex: 1;
+      height: 36px;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 0 10px;
+      color: #eee;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      outline: none;
+    }
+    .terminal-input::placeholder { color: #555; }
+    .send-btn {
+      height: 36px;
+      padding: 0 14px;
+      background: var(--green);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .disconnect-btn {
+      height: 36px;
+      width: 36px;
+      background: var(--red);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       页面 4：设备面板 (Dashboard)
+    ============================================================ */
+    .dashboard-page {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #F6F6F6;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #999;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* 操作网格 */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .action-btn {
+      height: 72px;
+      border-radius: var(--card-radius);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s;
+      box-shadow: var(--card-shadow);
+    }
+    .action-btn:active { transform: scale(0.95); }
+    .action-btn .btn-icon { font-size: 22px; }
+    .action-btn.power-on { background: linear-gradient(135deg, #09D460, #07C160); color: #fff; }
+    .action-btn.power-off { background: linear-gradient(135deg, #FA7070, #FA5151); color: #fff; }
+    .action-btn.lock-up { background: linear-gradient(135deg, #4B9EFF, #2979FF); color: #fff; }
+    .action-btn.lock-down { background: linear-gradient(135deg, #FFB84B, #FF9500); color: #fff; }
+    .disconnect-full-btn {
+      width: 100%;
+      height: 46px;
+      background: var(--red);
+      border: none;
+      border-radius: var(--card-radius);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(250,81,81,0.3);
+    }
+
+    /* 状态统计 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-cell {
+      background: #fff;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1;
+    }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.blue { color: #2979FF; }
+    .stat-label { font-size: 10px; color: #999; text-align: center; }
+
+    /* 详情列表 */
+    .info-list {
+      background: #fff;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid #F4F4F4;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { font-size: 13px; color: #333; }
+    .info-val { font-size: 13px; color: #999; text-align: right; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ===== 原型图标注 ===== */
+    .proto-label {
+      display: inline-block;
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+    }
+    .proto-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ===== 扫描动画 ===== */
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .scanning-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 1s infinite;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">蓝牙设备管理小程序 · 原型图</h1>
+
+  <!-- 导航标签 -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showPage('login', this)">① 登录</button>
+    <button class="tab-btn" onclick="showPage('discovery', this)">② 设备搜索</button>
+    <button class="tab-btn" onclick="showPage('terminal', this)">③ 终端交互</button>
+    <button class="tab-btn" onclick="showPage('dashboard', this)">④ 设备面板</button>
+    <button class="tab-btn" onclick="showPage('all', this)">全览</button>
+  </nav>
+
+  <!-- 手机框集合 -->
+  <div class="phone-wrapper" id="phone-wrapper">
+
+    <!-- ====== 页面1：登录 ====== -->
+    <div class="proto-card" data-page="login">
+      <div class="phone-frame visible">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="notch"></div>
+          <div class="status-icons">
+            <span>●●●</span>
+            <span>WiFi</span>
+            <span>100%🔋</span>
+          </div>
+        </div>
+
+        <!-- 页面内容 -->
+        <div class="page-content" style="background:#fff; height:700px; position:relative; overflow:hidden;">
+          <div class="login-page">
+            <!-- Logo -->
+            <div class="login-logo-area">
+              <div class="login-logo">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+              </div>
+              <div>
+                <div class="login-app-name">BLE Manager</div>
+                <div class="login-app-sub">蓝牙设备管理平台</div>
+              </div>
+            </div>
+
+            <!-- 表单 -->
+            <div class="login-form">
+              <div class="input-row">
+                <span class="icon">👤</span>
+                <input type="text" placeholder="请输入账号" value="admin" />
+                <span class="clear-btn">✕</span>
+              </div>
+              <div class="input-row">
+                <span class="icon">🔒</span>
+                <input type="password" placeholder="请输入密码" value="••••••" />
+                <span class="clear-btn">✕</span>
+              </div>
+
+              <div class="checkbox-group">
+                <label class="checkbox-item">
+                  <div class="custom-checkbox checked"></div>
+                  记住设备
+                </label>
+                <label class="checkbox-item">
+                  <div class="custom-checkbox"></div>
+                  自动登录
+                </label>
+              </div>
+
+              <button class="login-btn">登 录</button>
+            </div>
+
+            <!-- 页脚 -->
+            <div class="login-footer">
+              版本号：V1.0.0<br>
+              技术支持：BLE Tech Co., Ltd.
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="proto-label">① 用户登录页</span>
+    </div>
+
+    <!-- ====== 页面2：蓝牙搜索 ====== -->
+    <div class="proto-card" data-page="discovery">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="notch"></div>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>100%🔋</span></div>
+        </div>
+        <div class="nav-bar">
+          蓝牙设备搜索
+          <span class="scanning-dot"></span>
+        </div>
+
+        <div class="page-content">
+          <!-- 顶部固定栏 -->
+          <div class="discovery-sticky">
+            <div class="discovery-ctrl-row">
+              <div class="scan-toggle">
+                <button class="scan-btn active">▶ 搜索</button>
+                <button class="scan-btn inactive">■ 停止</button>
+              </div>
+              <div class="sort-switch">
+                <span>按强度排序</span>
+                <div class="toggle-track">
+                  <div class="toggle-thumb"></div>
+                </div>
+              </div>
+            </div>
+            <div class="discovery-search">
+              <span>🔍</span>
+              <input placeholder="搜索设备名称或 MAC 地址..." />
+            </div>
+          </div>
+
+          <!-- 设备列表 -->
+          <div class="device-list">
+
+            <!-- 设备卡片 1：强信号 -->
+            <div class="device-card">
+              <div class="rssi-icon" style="background:#E8F8EF;">
+                <div class="rssi-bars">
+                  <div class="rssi-bar" style="height:6px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:10px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:14px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:19px;background:#07C160;"></div>
+                </div>
+                <div class="rssi-val" style="color:#07C160;">-52</div>
+              </div>
+              <div class="device-info">
+                <div class="device-name">BLE-LOCK-A3F2</div>
+                <div class="device-mac">A4:C3:F0:3B:A2:F2</div>
+                <div class="device-adv">0201 0611 FF 0D00 A3F2 0100</div>
+              </div>
+              <button class="connect-btn">连接</button>
+            </div>
+
+            <!-- 设备卡片 2：中等信号 -->
+            <div class="device-card">
+              <div class="rssi-icon" style="background:#FFF8EC;">
+                <div class="rssi-bars">
+                  <div class="rssi-bar" style="height:6px;background:#FF9500;"></div>
+                  <div class="rssi-bar" style="height:10px;background:#FF9500;"></div>
+                  <div class="rssi-bar" style="height:14px;background:#FF9500;"></div>
+                  <div class="rssi-bar" style="height:19px;background:#e0e0e0;"></div>
+                </div>
+                <div class="rssi-val" style="color:#FF9500;">-71</div>
+              </div>
+              <div class="device-info">
+                <div class="device-name">BLE-LOCK-B1C0</div>
+                <div class="device-mac">BC:DD:C2:11:B1:C0</div>
+                <div class="device-adv">0201 0611 FF 0D00 B1C0 0200</div>
+              </div>
+              <button class="connect-btn">连接</button>
+            </div>
+
+            <!-- 设备卡片 3：弱信号 -->
+            <div class="device-card">
+              <div class="rssi-icon" style="background:#FFF0F0;">
+                <div class="rssi-bars">
+                  <div class="rssi-bar" style="height:6px;background:#FA5151;"></div>
+                  <div class="rssi-bar" style="height:10px;background:#e0e0e0;"></div>
+                  <div class="rssi-bar" style="height:14px;background:#e0e0e0;"></div>
+                  <div class="rssi-bar" style="height:19px;background:#e0e0e0;"></div>
+                </div>
+                <div class="rssi-val" style="color:#FA5151;">-89</div>
+              </div>
+              <div class="device-info">
+                <div class="device-name">Unknown Device</div>
+                <div class="device-mac">DE:AD:BE:EF:00:01</div>
+                <div class="device-adv">0201 06 03 03 FFFE</div>
+              </div>
+              <button class="connect-btn">连接</button>
+            </div>
+
+            <!-- 设备卡片 4：强信号 -->
+            <div class="device-card">
+              <div class="rssi-icon" style="background:#E8F8EF;">
+                <div class="rssi-bars">
+                  <div class="rssi-bar" style="height:6px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:10px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:14px;background:#07C160;"></div>
+                  <div class="rssi-bar" style="height:19px;background:#07C160;"></div>
+                </div>
+                <div class="rssi-val" style="color:#07C160;">-48</div>
+              </div>
+              <div class="device-info">
+                <div class="device-name">BLE-LOCK-D9E1</div>
+                <div class="device-mac">F0:E1:D2:C3:D9:E1</div>
+                <div class="device-adv">0201 0611 FF 0D00 D9E1 0100</div>
+              </div>
+              <button class="connect-btn">连接</button>
+            </div>
+
+            <!-- 设备卡片 5 -->
+            <div class="device-card">
+              <div class="rssi-icon" style="background:#FFF8EC;">
+                <div class="rssi-bars">
+                  <div class="rssi-bar" style="height:6px;background:#FF9500;"></div>
+                  <div class="rssi-bar" style="height:10px;background:#FF9500;"></div>
+                  <div class="rssi-bar" style="height:14px;background:#e0e0e0;"></div>
+                  <div class="rssi-bar" style="height:19px;background:#e0e0e0;"></div>
+                </div>
+                <div class="rssi-val" style="color:#FF9500;">-78</div>
+              </div>
+              <div class="device-info">
+                <div class="device-name">BLE-SENSOR-0042</div>
+                <div class="device-mac">AA:BB:CC:DD:00:42</div>
+                <div class="device-adv">0201 06 09 FF AABB CC00</div>
+              </div>
+              <button class="connect-btn">连接</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <span class="proto-label">② 蓝牙设备搜索页</span>
+    </div>
+
+    <!-- ====== 页面3：终端交互 ====== -->
+    <div class="proto-card" data-page="terminal">
+      <div class="phone-frame">
+        <div class="status-bar" style="background:#1A1A1A; color:#aaa;">
+          <span>9:41</span>
+          <div class="notch"></div>
+          <div class="status-icons"><span style="color:#555;">●●●</span><span>WiFi</span><span>100%🔋</span></div>
+        </div>
+        <div class="nav-bar" style="background:#1A1A1A; color:#eee; border-bottom-color:#333;">
+          <span class="back-btn">‹ 返回</span>
+          BLE-LOCK-A3F2
+        </div>
+
+        <div class="terminal-page">
+
+          <!-- 命令下发区 -->
+          <div class="terminal-window" style="border-bottom:2px solid #333;">
+            <div class="terminal-title">
+              <span>> Console: <span style="color:#4EC94E;">Outgoing</span></span>
+              <span>已发送 12 条</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-line-sys">[09:40:12] 连接成功，MTU=247</div>
+              <div class="terminal-line-out">[09:40:15] TX › 01 05 00 01 FF</div>
+              <div class="terminal-line-out">[09:40:18] TX › 01 05 00 02 FF</div>
+              <div class="terminal-line-out">[09:40:22] TX › 01 06 00 01 A3 FF</div>
+              <div class="terminal-line-out">[09:40:30] TX › 01 04 00 00 FF</div>
+              <div class="terminal-line-out">[09:40:45] TX › 01 05 00 01 FF</div>
+              <div class="terminal-line-sys">[09:41:00] 心跳发送...</div>
+            </div>
+          </div>
+
+          <!-- 中间控制悬浮条 -->
+          <div class="terminal-divider">
+            <span>自动滚动</span>
+            <div class="toggle-track" style="width:34px;height:19px;">
+              <div class="toggle-thumb" style="width:15px;height:15px;"></div>
+            </div>
+            <span style="font-size:10px;color:#444;">|</span>
+            <span>停止滚动</span>
+          </div>
+
+          <!-- 数据上报区 -->
+          <div class="terminal-window">
+            <div class="terminal-title">
+              <span>> Console: <span style="color:#F5C518;">Incoming</span></span>
+              <span>已接收 8 条</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-line-in">[09:40:16] RX ‹ 01 05 00 01 00 FF</div>
+              <div class="terminal-line-in">[09:40:19] RX ‹ 01 05 00 02 00 FF</div>
+              <div class="terminal-line-in">[09:40:23] RX ‹ 01 06 00 01 A3 00 FF</div>
+              <div class="terminal-line-sys">[09:40:28] 通知已启用</div>
+              <div class="terminal-line-in">[09:40:31] RX ‹ 02 01 62 00 1E 00 FF</div>
+              <div class="terminal-line-in">[09:40:46] RX ‹ 01 05 00 01 00 FF</div>
+            </div>
+          </div>
+
+          <!-- 底部输入栏 -->
+          <div class="terminal-input-bar">
+            <input class="terminal-input" placeholder="输入 HEX 指令，如：01 05 00 01 FF" />
+            <button class="send-btn">发送</button>
+            <button class="disconnect-btn" title="断开连接">✕</button>
+          </div>
+        </div>
+      </div>
+      <span class="proto-label">③ 蓝牙终端交互页</span>
+    </div>
+
+    <!-- ====== 页面4：设备面板 ====== -->
+    <div class="proto-card" data-page="dashboard">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="notch"></div>
+          <div class="status-icons"><span>●●●</span><span>WiFi</span><span>100%🔋</span></div>
+        </div>
+        <div class="nav-bar">
+          <span class="back-btn">‹ 返回</span>
+          设备操作面板
+        </div>
+
+        <div class="page-content">
+          <div class="dashboard-page">
+
+            <!-- 第一区：核心控制 -->
+            <div>
+              <div class="section-label">核心控制</div>
+              <div class="action-grid">
+                <button class="action-btn power-on">
+                  <span class="btn-icon">⚡</span>开机
+                </button>
+                <button class="action-btn power-off">
+                  <span class="btn-icon">⏻</span>关机
+                </button>
+                <button class="action-btn lock-up">
+                  <span class="btn-icon">🔒</span>升锁
+                </button>
+                <button class="action-btn lock-down">
+                  <span class="btn-icon">🔓</span>降锁
+                </button>
+              </div>
+              <button class="disconnect-full-btn">断开当前连接</button>
+            </div>
+
+            <!-- 第二区：动态状态 -->
+            <div>
+              <div class="section-label">实时状态</div>
+              <div class="stats-grid">
+                <div class="stat-cell">
+                  <div class="stat-value green">98%</div>
+                  <div class="stat-label">电池电量</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-value blue">15°</div>
+                  <div class="stat-label">锁芯角度</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-value">12m</div>
+                  <div class="stat-label">距离</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-value blue">3.7V</div>
+                  <div class="stat-label">电压</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-value green">82%</div>
+                  <div class="stat-label">寿命</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-value red">●</div>
+                  <div class="stat-label">在线状态</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第三区：详情参数 -->
+            <div>
+              <div class="section-label">设备详情</div>
+              <div class="info-list">
+                <div class="info-row">
+                  <span class="info-key">设备 ID</span>
+                  <span class="info-val">BLE-LOCK-A3F2</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">型号</span>
+                  <span class="info-val">LK-Pro-V2</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">IMEI</span>
+                  <span class="info-val">867123045678901</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">IMSI</span>
+                  <span class="info-val">460001234567890</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">启用时间</span>
+                  <span class="info-val">2024-06-01</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">质保到期</span>
+                  <span class="info-val">2026-06-01</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">安装时间</span>
+                  <span class="info-val">2024-06-15 08:30</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <span class="proto-label">④ 设备操作与状态面板</span>
+    </div>
+
+  </div><!-- /phone-wrapper -->
+
+  <script>
+    function showPage(page, btn) {
+      // 更新按钮状态
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cards = document.querySelectorAll('.proto-card');
+      const frames = document.querySelectorAll('.phone-frame');
+
+      if (page === 'all') {
+        // 显示全部
+        cards.forEach(c => c.style.display = 'flex');
+        frames.forEach(f => f.classList.add('visible'));
+      } else {
+        // 隐藏全部，显示指定
+        cards.forEach(c => {
+          const isTarget = c.dataset.page === page;
+          c.style.display = isTarget ? 'flex' : 'none';
+          const frame = c.querySelector('.phone-frame');
+          if (isTarget) {
+            frame.classList.add('visible');
+          } else {
+            frame.classList.remove('visible');
+          }
+        });
+      }
+    }
+
+    // 初始化：显示登录页
+    document.querySelectorAll('.proto-card').forEach((c, i) => {
+      if (i > 0) c.style.display = 'none';
+    });
+  </script>
+
+</body>
+</html>
